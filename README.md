@@ -1,5 +1,6 @@
 # twitter-bootstrap-rails
 
+[![CI](https://github.com/seyhunak/twitter-bootstrap-rails/actions/workflows/ci.yml/badge.svg)](https://github.com/seyhunak/twitter-bootstrap-rails/actions/workflows/ci.yml)
 [![Gem Version](https://badge.fury.io/rb/twitter-bootstrap-rails.svg)](http://badge.fury.io/rb/twitter-bootstrap-rails)
 [![Gem Downloads](https://img.shields.io/gem/dt/twitter-bootstrap-rails.svg)](https://rubygems.org/gems/twitter-bootstrap-rails)
 [![GitHub stars](https://img.shields.io/github/stars/seyhunak/twitter-bootstrap-rails.svg)](https://github.com/seyhunak/twitter-bootstrap-rails/stargazers)
@@ -395,4 +396,4 @@ Thanks to all contributors who are helping to make better.
 
 ## License
 
-MIT. Copyright (c) 2025 (since 2011) by Seyhun Akyürek
+MIT. Copyright (c) 2011-2026 Seyhun Akyürek. See [LICENSE](LICENSE).

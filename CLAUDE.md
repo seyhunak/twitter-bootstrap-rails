@@ -12,7 +12,8 @@ The gem version (`VERSION`) and the Bootstrap version (`BOOTSTRAP_VERSION`) are 
 
 ```bash
 bundle install                                          # Ruby version pinned in .tool-versions
-bundle exec rspec                                       # full suite
+bundle exec rspec                                       # full suite (`bundle exec rake` does the same)
+RAILS_VERSION=8.0 bundle install && bundle exec rspec   # against another Rails line, as CI does
 bundle exec rspec spec/lib/generators/layout_generator_spec.rb      # one file
 bundle exec rspec spec/lib/generators/layout_generator_spec.rb:42   # one example
 bundle exec guard                                       # watch mode
@@ -20,9 +21,11 @@ bundle exec guard                                       # watch mode
 
 `.bundle/config` sets `BUNDLE_PATH: vendor/bundle` (it overrides a `BUNDLE_PATH` env var). Gems are stored per Ruby ABI, so if `bundle exec` can't find gems or reports missing extensions, run `bundle install` under the active Ruby.
 
-`Gemfile.lock` is gitignored, so dependency versions float between machines. The `Gemfile` pins `railties` and `actionpack` to the patched 8.1 line (`>= 8.1.4.1`) for development. The gemspec range (`>= 5.0, < 9.0`) is what gem users get, and it does not exclude vulnerable Rails versions.
+`Gemfile.lock` is gitignored, so dependency versions float between machines. The `Gemfile` pins `railties` and `actionpack` to the patched 8.1 line (`>= 8.1.4.1`) for development, unless `RAILS_VERSION` (e.g. `8.0`) selects another line. The gemspec range (`>= 7.1, < 9.0`) is what gem users get, and it does not exclude vulnerable Rails versions.
 
-**Do not use `rake`, `rake bundle`, or `rake build_static_stylesheets`.** `rake` defaults to `bundle`, not the specs, and `bundle` depends on `build_static_stylesheets`. That task is left over from the Less toolchain removed in 5.4.0: it needs the `less` gem and the deleted `vendor/toolkit`, and it `rm -rf`s `app/assets/stylesheets/twitter-bootstrap-static` before compiling. `rake bundle` also runs `rm *.gem` in the repo root. Use `gem build twitter-bootstrap-rails.gemspec` to build the gem.
+CI (`.github/workflows/ci.yml`) runs the specs on Ruby 3.2–4.0 with Rails 8.1, and on Rails 8.0, 7.2 and 7.1. Keep that matrix in step with the gemspec range and the versions the README says are tested.
+
+`rake` runs the specs. `rake build` builds the gem into `pkg/`, or use `gem build twitter-bootstrap-rails.gemspec`.
 
 ## Architecture
 

@@ -1,5 +1,17 @@
 ## Unreleased
 
+### Project
+
+- Added a `LICENSE` file (MIT, as the gemspec already declared) and ship it in the gem.
+- Added GitHub Actions CI, which runs the specs on Ruby 3.2–4.0 with Rails 8.1 and on
+  Rails 8.0, 7.2 and 7.1. `RAILS_VERSION` in the `Gemfile` selects the Rails line.
+  Dependabot now also updates the workflow's actions.
+- `SECURITY.md` lists the supported versions and says how to report a vulnerability
+  privately.
+- `rake` runs the specs. Removed the `bundle` and `build_static_stylesheets` tasks,
+  left over from the Less toolchain, which deleted the static stylesheets and any
+  `*.gem` in the repo root.
+
 ### Documentation
 
 - README: "Upgrading to 5.6.1" explains how to move an app's copies to Bootstrap

@@ -26,7 +26,7 @@ Gem::Specification.new do |s|
   # on any machine that has run `bundle install --path vendor/bundle`, which
   # silently packages the whole bundle into the gem.
   s.files = Dir["lib/**/*"] + Dir["vendor/assets/**/*"] + Dir["app/**/*"] +
-            ["Rakefile", "README.md", "CHANGELOG.md"]
+            ["Rakefile", "README.md", "CHANGELOG.md", "LICENSE"]
   s.test_files    = `git ls-files -- {test,spec,features}/*`.split("\n")
   s.executables   = `git ls-files -- bin/*`.split("\n").map{ |f| File.basename(f) }
   s.require_paths = ["lib"]
