@@ -11,6 +11,15 @@
 - `rake` runs the specs. Removed the `bundle` and `build_static_stylesheets` tasks,
   left over from the Less toolchain, which deleted the static stylesheets and any
   `*.gem` in the repo root.
+- `CONTRIBUTING.md` covers setup, running the specs against other Rails lines, and
+  the conventions the specs enforce. Added `CODE_OF_CONDUCT.md` (Contributor
+  Covenant 2.1), a pull request template, and an issue chooser that sends questions
+  to Stack Overflow and vulnerabilities to private reporting.
+- The bug report template asks for `rails g bootstrap:doctor --json` and the
+  gem, Rails, Ruby, pipeline and mode instead of browser and phone details.
+- The gem's `changelog_uri` points to the `main` branch.
+- Stopped tracking `telemetry-id`, `osc/` and `docs/superpowers/`, which were local
+  files. `CONTRIBUTORS.md` links to GitHub's contributor graph.
 
 ### Documentation
 

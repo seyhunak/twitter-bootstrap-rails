@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question about using the gem
+    url: https://stackoverflow.com/questions/tagged/twitter-bootstrap-rails
+    about: Ask on Stack Overflow. The issue tracker is for bugs and changes to the gem.
+  - name: Security vulnerability
+    url: https://github.com/seyhunak/twitter-bootstrap-rails/security/advisories/new
+    about: Report it privately. Please don't open a public issue.

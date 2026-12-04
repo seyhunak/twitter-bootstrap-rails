@@ -1,38 +1,39 @@
 ---
 name: Bug report
-about: Create a report to help us improve
+about: A generator, helper or check doesn't do what it should
 title: ''
-labels: ''
+labels: bug
 assignees: ''
 
 ---
 
-**Describe the bug**
-A clear and concise description of what the bug is.
+**What happened?**
+What you ran, what you expected, and what you got instead.
 
-**To Reproduce**
-Steps to reproduce the behavior:
-1. Go to '...'
-2. Click on '....'
-3. Scroll down to '....'
-4. See error
+**Steps to reproduce**
+1. `rails new ...` (include the flags, e.g. `--css`, `--javascript`)
+2. `rails g bootstrap:...`
+3. ...
 
-**Expected behavior**
-A clear and concise description of what you expected to happen.
+**Error output**
+The full error and stack trace, if there is one.
 
-**Screenshots**
-If applicable, add screenshots to help explain your problem.
+```
+```
 
-**Desktop (please complete the following information):**
- - OS: [e.g. iOS]
- - Browser [e.g. chrome, safari]
- - Version [e.g. 22]
+**Doctor report**
+Run `rails g bootstrap:doctor --json` in your app and paste the output. It
+records your gem, Rails and Bootstrap versions, asset pipeline and mode.
 
-**Smartphone (please complete the following information):**
- - Device: [e.g. iPhone6]
- - OS: [e.g. iOS8.1]
- - Browser [e.g. stock browser, safari]
- - Version [e.g. 22]
+```json
+```
 
-**Additional context**
-Add any other context about the problem here.
+**Versions**
+- twitter-bootstrap-rails:
+- Rails:
+- Ruby:
+- Asset pipeline (Propshaft / Sprockets) and mode (static / cdn / importmap / nes):
+- Template engine (ERB / Haml / Slim):
+
+**Anything else?**
+Screenshots or other context.

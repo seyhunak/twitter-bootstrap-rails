@@ -1,21 +1,15 @@
-<ul>
-  <li>Ben Lovell</li>
-  <li>Daniel Morris</li>
-  <li>Bradly Feeley</li>
-  <li>Guilherme Moreira</li>
-  <li>Alex Behar</li>
-  <li>Brandon Keene</li>
-  <li>Anthony Corcutt</li>
-  <li>Colin Warren</li>
-  <li>Giovanni Cappellotto</li>
-  <li>Masakuni Kato</li>
-  <li>Gudleik Rasch</li>
-  <li>Thomas Volkmar Worm</li>
-  <li>Thiago Almeida</li>
-  <li>Sébastien Grosjean</li>
-  <li>Nick DeSteffen</li>
-  <li>Christian Joudrey</li>
-  <li>Todd Baur</li>
-  <li>Leonid Shevtsov</li>
-  <li>Christophe Maximin</li>
-</ul>
+# Contributors
+
+Thanks to everyone who has contributed to twitter-bootstrap-rails since 2011.
+
+The full, up-to-date list is on GitHub:
+[github.com/seyhunak/twitter-bootstrap-rails/graphs/contributors](https://github.com/seyhunak/twitter-bootstrap-rails/graphs/contributors).
+
+Early contributors, listed here before the project tracked them on GitHub:
+Ben Lovell, Daniel Morris, Bradly Feeley, Guilherme Moreira, Alex Behar,
+Brandon Keene, Anthony Corcutt, Colin Warren, Giovanni Cappellotto,
+Masakuni Kato, Gudleik Rasch, Thomas Volkmar Worm, Thiago Almeida,
+Sébastien Grosjean, Nick DeSteffen, Christian Joudrey, Todd Baur,
+Leonid Shevtsov and Christophe Maximin.
+
+Want to join them? See [CONTRIBUTING.md](CONTRIBUTING.md).

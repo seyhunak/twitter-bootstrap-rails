@@ -15,3 +15,6 @@ blog_app/
 vendor/bundle/
 .playwright-mcp/
 .claude/settings.local.json
+telemetry-id
+osc/
+docs/superpowers/
