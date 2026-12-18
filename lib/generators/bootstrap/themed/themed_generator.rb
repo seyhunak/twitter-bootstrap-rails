@@ -98,7 +98,9 @@ module Bootstrap
       end
 
       def new_attribute(name, type)
-        ::Rails::Generators::GeneratedAttribute.new(name, type)
+        # GeneratedAttribute compares the type with symbols. Given a string, it makes
+        # every field a text_field.
+        ::Rails::Generators::GeneratedAttribute.new(name, type.to_sym)
       end
 
       def rescue_block(exception=Exception)

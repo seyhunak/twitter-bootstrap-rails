@@ -190,6 +190,43 @@ describe Bootstrap::Generators::InstallGenerator do
     end
   end
 
+  describe "switching modes" do
+    let(:initializer) { "config/initializers/bootstrap.rb" }
+
+    before { Twitter::Bootstrap::Rails.asset_pipeline = :propshaft }
+
+    it "records static when another mode was recorded" do
+      run_generator(described_class, %w[cdn])
+      run_generator(described_class, %w[static --force])
+
+      expect(read_destination(initializer)).to include("asset_mode = :static")
+      expect(read_destination(initializer)).not_to include(":cdn")
+    end
+
+    it "leaves an initializer that doesn't set another mode alone" do
+      write_destination(initializer, "# mine\n")
+      run_generator(described_class, %w[static --force])
+
+      expect(read_destination(initializer)).to eq("# mine\n")
+    end
+
+    it "writes no initializer for a fresh static install" do
+      run_generator(described_class, %w[static])
+
+      expect(destination_exist?(initializer)).to be false
+    end
+
+    it "warns when the importmap would load Bootstrap a second time" do
+      write_destination("config/importmap.rb", "")
+      write_destination("app/javascript/application.js", "")
+      run_generator(described_class, %w[importmap])
+
+      %w[static cdn].each do |mode|
+        expect(run_generator(described_class, [mode, "--force"])).to match(/importmap\.rb still pins bootstrap/)
+      end
+    end
+  end
+
   it "rejects an unknown mode" do
     expect {
       run_generator(described_class, %w[less])
