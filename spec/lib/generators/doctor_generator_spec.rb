@@ -35,6 +35,16 @@ describe Bootstrap::Generators::DoctorGenerator do
       expect(report).to include(:status => "ok", :asset_pipeline => "sprockets")
     end
 
+    it "is happy with a Sprockets app on importmap set up by the generators" do
+      rails_mod.asset_pipeline = :sprockets
+      write_destination("config/importmap.rb", %{pin "application"\n})
+      write_destination("app/assets/config/manifest.js", "")
+      run_generator(Bootstrap::Generators::InstallGenerator, %w[static])
+      run_generator(Bootstrap::Generators::LayoutGenerator)
+
+      expect(report).to include(:status => "ok", :asset_pipeline => "sprockets")
+    end
+
     it "is happy with a CDN app set up by the generators" do
       run_generator(Bootstrap::Generators::InstallGenerator, %w[cdn])
       run_generator(Bootstrap::Generators::LayoutGenerator, %w[--cdn])

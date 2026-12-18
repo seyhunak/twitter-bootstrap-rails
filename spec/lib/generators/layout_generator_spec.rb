@@ -132,6 +132,12 @@ describe Bootstrap::Generators::LayoutGenerator do
         expect(generate_layout([], :engine => engine)).to include("javascript_importmap_tags")
       end
 
+      it "links the bundle by name on Sprockets in #{engine}, where there is no application.js manifest" do
+        Twitter::Bootstrap::Rails.asset_pipeline = :sprockets
+
+        expect(generate_layout([], :engine => engine)).to include('javascript_include_tag "twitter/bootstrap/bootstrap.bundle.min"')
+      end
+
       it "leaves Bootstrap's JavaScript to the importmap in importmap mode, in #{engine}" do
         Twitter::Bootstrap::Rails.asset_mode = :importmap
         layout = generate_layout([], :engine => engine)

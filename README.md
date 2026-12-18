@@ -87,7 +87,8 @@ so `bootstrap:layout` emits CDN tags by default afterwards. Pass `--cdn` or
 `--no-cdn` to override it per run.
 
 Both asset pipelines are supported. On **Sprockets**, `static` adds `require`
-directives to your manifests. On **Propshaft** (the Rails 8 default) there are no
+directives to your manifests, or on importmap apps lists the bundle in `manifest.js`
+for the layout to link. On **Propshaft** (the Rails 8 default) there are no
 directives to add, so the generated layout links the vendored files directly —
 run `rails g bootstrap:layout` after `bootstrap:install static` either way.
 

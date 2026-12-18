@@ -215,11 +215,8 @@ module Twitter
           propshaft_link = layouts.include?(source[:vendored_name])
           sprockets_link = layouts.match?(source[:layout_tag]) && read(source[:manifest]).match?(source[:manifest_entry])
 
-          case pipeline
-          when :propshaft then propshaft_link
-          when :sprockets then sprockets_link
-          else propshaft_link || sprockets_link
-          end
+          # Sprockets apps can link the files by name too, but Propshaft has no manifests.
+          pipeline == :propshaft ? propshaft_link : propshaft_link || sprockets_link
         end
 
         def bundled_elsewhere?

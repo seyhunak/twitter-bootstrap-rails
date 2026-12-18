@@ -1,10 +1,12 @@
 require 'rails/generators'
 require 'fileutils'
 require 'twitter/bootstrap/rails/version'
+require 'generators/bootstrap/host_javascript'
 
 module Bootstrap
   module Generators
     class InstallGenerator < ::Rails::Generators::Base
+      include HostJavascript
 
       # Raised when a dist file that should ship with the gem is missing, rather
       # than silently installing nothing.
@@ -36,6 +38,7 @@ module Bootstrap
       }.freeze
       IMPORTMAP = "config/importmap.rb".freeze
       APPLICATION_JS = "app/javascript/application.js".freeze
+      SPROCKETS_MANIFEST = "app/assets/config/manifest.js".freeze
       INITIALIZER = "config/initializers/bootstrap.rb".freeze
 
       def validate_asset_mode
@@ -62,6 +65,8 @@ module Bootstrap
 
         if importmap?
           # Bootstrap's JavaScript comes from the importmap, not the manifest.
+        elsif link_bundle_by_name?
+          allow_bundle_link
         elsif exists_in_app?(js_manifest)
           add_require(js_manifest,
                       "//= require twitter/bootstrap/bootstrap.bundle.min\n",
@@ -121,7 +126,7 @@ module Bootstrap
         return if cdn?
         return if propshaft?
 
-        copy_file "bootstrap.js", "app/assets/javascripts/bootstrap.js" unless importmap?
+        copy_file "bootstrap.js", "app/assets/javascripts/bootstrap.js" unless importmap? || link_bundle_by_name?
         copy_file "bootstrap_and_overrides.css", "app/assets/stylesheets/bootstrap_and_overrides.css"
       end
 
@@ -212,6 +217,21 @@ module Bootstrap
 
       def gem_root
         File.expand_path("../../../../..", __FILE__)
+      end
+
+      # Sprockets only serves a file that a layout links by name if manifest.js lists it.
+      def allow_bundle_link
+        directive = "//= link twitter/bootstrap/bootstrap.bundle.min.js\n"
+
+        unless exists_in_app?(SPROCKETS_MANIFEST)
+          say_status :warn, "#{SPROCKETS_MANIFEST} not found. Add this line to your Sprockets manifest: #{directive.strip}", :yellow
+          return
+        end
+
+        content = read_from_app(SPROCKETS_MANIFEST)
+        return if content.include?(directive.strip)
+
+        append_to_file SPROCKETS_MANIFEST, (content.empty? || content.end_with?("\n") ? directive : "\n#{directive}")
       end
 
       # Adds a Sprockets require to an existing manifest. Apps on Propshaft (the
