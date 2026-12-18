@@ -1,4 +1,21 @@
-## Unreleased
+## 5.6.2
+
+### Fixed
+
+- `bootstrap:themed` writes the right field for each column type. Every field was a
+  `text_field`, including booleans, dates and text columns. Booleans now use
+  Bootstrap's `form-check` markup. The Haml form no longer marks every field required.
+- `bootstrap:themed` writes Delete as a `button_to` with `turbo_confirm`. The old link
+  needed rails-ujs, so on Rails 7+ it opened the record instead of deleting it.
+- `bootstrap:themed` forms no longer raise on apps with simple_form (ERB and Slim), and
+  no longer repeat the error messages that simple_form already shows (Haml).
+- `bootstrap:install static` replaces the mode recorded by an earlier `cdn`,
+  `importmap` or NES setup, so `bootstrap:layout` follows it. `static` and `cdn` warn if
+  `config/importmap.rb` still pins Bootstrap, which would load its JavaScript twice.
+- `bootstrap:partial` writes the navbar by default and rejects names it has no template
+  for. Its old default and the advertised `carousel` didn't exist. It always writes ERB,
+  so it works on Haml and Slim apps. The navbar shows "App" when the page has no title.
+- `en.bootstrap.yml` has the `helpers.links.show` text that the themed index uses.
 
 ### Project
 

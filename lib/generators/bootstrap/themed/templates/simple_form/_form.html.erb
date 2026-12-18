@@ -1,7 +1,6 @@
 <%%= simple_form_for @<%= resource_name %> do |f| %>
   <%- columns.each do |column| -%>
   <%%= f.input :<%= column.name %> %>
-  <%%= error_span(@<%= resource_name %>[:<%= column.name %>]) %>
   <%- end -%>
   <div class="mb-3">
     <%%= f.button :submit, :class => 'btn-primary' %>

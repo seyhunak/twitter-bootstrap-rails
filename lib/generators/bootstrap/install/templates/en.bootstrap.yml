@@ -15,6 +15,7 @@ en:
       confirm: "Are you sure?"
       destroy: "Delete"
       new: "New"
+      show: "Show"
       edit: "Edit"
     titles:
       edit: "Edit %{model}"

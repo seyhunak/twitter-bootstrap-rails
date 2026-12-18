@@ -13,11 +13,19 @@
   <%% end %>
 
 <%- columns.each do |column| -%>
+<%- if column.type == :boolean -%>
+  <div class="mb-3 form-check">
+    <%%= f.<%= column.field_type %> :<%= column.name %>, :class => 'form-check-input' %>
+    <%%= f.label :<%= column.name %>, :class => 'form-check-label' %>
+    <%%= f.error_span(:<%= column.name %>) %>
+  </div>
+<%- else -%>
   <div class="mb-3">
     <%%= f.label :<%= column.name %>, :class => 'form-label' %>
     <%%= f.<%= column.field_type %> :<%= column.name %>, :class => 'form-control' %>
-    <%%=f.error_span(:<%= column.name %>) %>
+    <%%= f.error_span(:<%= column.name %>) %>
   </div>
+<%- end -%>
   <%- end -%>
 
   <div class="mb-3">

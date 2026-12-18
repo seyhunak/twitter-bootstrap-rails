@@ -36,6 +36,7 @@ module Bootstrap
       }.freeze
       IMPORTMAP = "config/importmap.rb".freeze
       APPLICATION_JS = "app/javascript/application.js".freeze
+      INITIALIZER = "config/initializers/bootstrap.rb".freeze
 
       def validate_asset_mode
         unless MODES.include?(asset_mode)
@@ -126,17 +127,23 @@ module Bootstrap
 
       def add_mode_initializer
         if cdn?
-          create_file "config/initializers/bootstrap.rb", <<~RUBY
+          create_file INITIALIZER, <<~RUBY
             # Bootstrap's CSS and JS are loaded from jsDelivr rather than vendored into
             # this app. `rails g bootstrap:layout` reads this to emit CDN tags by default.
             Twitter::Bootstrap::Rails.asset_mode = :cdn
           RUBY
         elsif importmap?
-          create_file "config/initializers/bootstrap.rb", <<~RUBY
+          create_file INITIALIZER, <<~RUBY
             # Bootstrap's stylesheet is vendored into the asset pipeline and its JavaScript
             # is pinned in config/importmap.rb. `rails g bootstrap:layout` reads this to
             # leave Bootstrap's JavaScript to the importmap.
             Twitter::Bootstrap::Rails.asset_mode = :importmap
+          RUBY
+        elsif records_another_mode?
+          create_file INITIALIZER, <<~RUBY
+            # Bootstrap's CSS and JS are vendored into the asset pipeline.
+            # `rails g bootstrap:layout` reads this to link them.
+            Twitter::Bootstrap::Rails.asset_mode = :static
           RUBY
         end
       end
@@ -171,7 +178,25 @@ module Bootstrap
         end
       end
 
+      # Leaving importmap mode keeps the app's pins and imports, since the app's own
+      # modules may use them, but then Bootstrap's JavaScript runs twice.
+      def warn_about_leftover_pin
+        return if importmap? || !exists_in_app?(IMPORTMAP)
+        return unless read_from_app(IMPORTMAP).match?(/^\s*pin\s+["']bootstrap["']/)
+
+        say_status :warn,
+          "#{IMPORTMAP} still pins bootstrap. Remove that pin and any `import \"bootstrap\"` from " \
+          "app/javascript, or Bootstrap's JavaScript loads twice.",
+          :yellow
+      end
+
       private
+
+      # A fresh static install needs no initializer, but one left by another mode
+      # would keep bootstrap:layout on that mode.
+      def records_another_mode?
+        exists_in_app?(INITIALIZER) && read_from_app(INITIALIZER).match?(/^[^#\n]*asset_mode\s*=\s*:(?!static\b)/)
+      end
 
       def cdn?
         asset_mode == 'cdn'

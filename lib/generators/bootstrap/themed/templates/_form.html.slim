@@ -1,8 +1,14 @@
 = form_for @<%= resource_name %>, html: { class: "<%= resource_name %>" } do |f|
   <%- columns.each do |column| -%>
+  <%- if column.type == :boolean -%>
+  .mb-3.form-check
+    = f.<%= column.field_type %> :<%= column.name %>, :class => 'form-check-input'
+    = f.label :<%= column.name %>, :class => 'form-check-label'
+  <%- else -%>
   .mb-3
     = f.label :<%= column.name %>, :class => 'form-label'
     = f.<%= column.field_type %> :<%= column.name %>, :class => 'form-control'
+  <%- end -%>
     = f.error_span(:<%= column.name %>)
   <%- end -%>
   .mb-3
