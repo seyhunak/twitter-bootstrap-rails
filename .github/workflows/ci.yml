@@ -36,3 +36,23 @@ jobs:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
       - run: bundle exec rspec
+
+  # Creates a Rails app, runs the generators and submits the forms they write.
+  app:
+    name: Real app / Rails ${{ matrix.rails }} (${{ matrix.pipeline }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { ruby: "3.4", rails: "8.1", pipeline: Propshaft }
+          - { ruby: "3.3", rails: "7.1", pipeline: Sprockets }
+    env:
+      RAILS_VERSION: ${{ matrix.rails }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+      - run: ruby script/app_test.rb
