@@ -3,12 +3,14 @@ require 'twitter/bootstrap/rails/version'
 require 'twitter/bootstrap/rails/config'
 require 'generators/bootstrap/cdn_tags'
 require 'generators/bootstrap/bootstrap5_markup'
+require 'generators/bootstrap/host_javascript'
 
 module Bootstrap
   module Generators
     class LayoutGenerator < ::Rails::Generators::Base
       include CdnTags
       include Bootstrap5Markup
+      include HostJavascript
 
       source_root File.expand_path("../templates", __FILE__)
       desc "This generator generates a Bootstrap #{Twitter::Bootstrap::Rails::BOOTSTRAP_VERSION} layout file with navigation."
@@ -46,12 +48,6 @@ module Bootstrap
         Twitter::Bootstrap::Rails.cdn?
       end
 
-      # Rails 7+ apps load their own JavaScript (Turbo, Stimulus) through the
-      # importmap. A layout without these tags silently drops all of it.
-      def importmap_app?
-        File.exist?(File.join(destination_root, "config/importmap.rb"))
-      end
-
       # In importmap mode Bootstrap's JavaScript is imported from application.js,
       # so the layout links no script of its own for it.
       def bootstrap_script?
@@ -78,10 +74,10 @@ module Bootstrap
         propshaft? ? '"twitter/bootstrap/bootstrap.min", "application"' : '"application"'
       end
 
-      # Propshaft apps (Rails 8) serve their own JavaScript through importmap, so
-      # there is no "application.js" asset to link — only Bootstrap's bundle.
+      # Importmap apps serve their own JavaScript through it, so there is no
+      # "application.js" asset to link, only Bootstrap's bundle.
       def javascript_arguments
-        propshaft? ? '"twitter/bootstrap/bootstrap.bundle.min"' : '"application"'
+        link_bundle_by_name? ? '"twitter/bootstrap/bootstrap.bundle.min"' : '"application"'
       end
 
       # Raw tags indented to sit at the right depth. Haml treats a line starting

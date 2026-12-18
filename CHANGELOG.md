@@ -1,3 +1,22 @@
+## Unreleased
+
+### Fixed
+
+- `bootstrap:install static` no longer turns off Turbo and Stimulus on Sprockets apps
+  that use importmap, the Rails 7 default. It created
+  `app/assets/javascripts/application.js`, which Sprockets then served instead of
+  `app/javascript/application.js`. The bundle is now listed in
+  `app/assets/config/manifest.js` and linked by the layout. If an earlier version
+  created that file in your app and you don't use it, delete it along with
+  `app/assets/javascripts/bootstrap.js`, then re-run `bootstrap:install static` and
+  `bootstrap:layout`.
+
+### Project
+
+- CI creates real Rails 8.1 (Propshaft) and 7.1 (Sprockets) apps, runs the generators in
+  each asset mode and template engine, loads the assets and submits the forms. Run it
+  with `ruby script/app_test.rb`.
+
 ## 5.6.2
 
 ### Fixed

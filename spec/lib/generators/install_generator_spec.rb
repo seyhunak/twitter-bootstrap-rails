@@ -81,6 +81,38 @@ describe Bootstrap::Generators::InstallGenerator do
     end
   end
 
+  describe "static on a Sprockets app with importmap (the Rails 7 default)" do
+    let(:manifest) { "app/assets/config/manifest.js" }
+
+    before do
+      Twitter::Bootstrap::Rails.asset_pipeline = :sprockets
+      write_destination("config/importmap.rb", %{pin "application"\n})
+      write_destination(manifest, "//= link_directory ../stylesheets .css")
+    end
+
+    it "creates no application.js, which Sprockets would serve instead of the app's own" do
+      run_generator(described_class, %w[static])
+
+      expect(destination_exist?("app/assets/javascripts/application.js")).to be false
+      expect(destination_exist?("app/assets/javascripts/bootstrap.js")).to be false
+    end
+
+    it "lists the bundle in manifest.js once, so a layout can link it" do
+      2.times { run_generator(described_class, %w[static --force]) }
+
+      expect(read_destination(manifest).lines.map(&:chomp))
+        .to eq(["//= link_directory ../stylesheets .css", "//= link twitter/bootstrap/bootstrap.bundle.min.js"])
+    end
+
+    it "still requires the bundle from an application.js the app already has" do
+      write_destination("app/assets/javascripts/application.js", "// application\n")
+      run_generator(described_class, %w[static])
+
+      expect(read_destination("app/assets/javascripts/application.js")).to include("require twitter/bootstrap/bootstrap.bundle.min")
+      expect(read_destination(manifest)).not_to include("bootstrap.bundle")
+    end
+  end
+
   # Propshaft is the Rails 8 default and has no Sprockets directives: a
   # `//= require` line there is an inert comment, so writing manifests that rely
   # on one would ship an app with no Bootstrap at all.

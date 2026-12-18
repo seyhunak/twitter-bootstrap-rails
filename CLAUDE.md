@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A Rails engine gem that vendors Bootstrap and exposes it through `rails g bootstrap:*` generators, plus a few view helpers. Most of the gem is generators and their templates. It has no dummy app: specs run generators against a temp directory and helpers against bare ActionView.
+A Rails engine gem that vendors Bootstrap and exposes it through `rails g bootstrap:*` generators, plus a few view helpers. Most of the gem is generators and their templates. It has no dummy app: specs run generators against a temp directory and helpers against bare ActionView, and `script/app_test.rb` creates a throwaway Rails app.
 
 The gem version (`VERSION`) and the Bootstrap version (`BOOTSTRAP_VERSION`) are independent. Both live in `lib/twitter/bootstrap/rails/version.rb`.
 
@@ -17,13 +17,14 @@ RAILS_VERSION=8.0 bundle install && bundle exec rspec   # against another Rails 
 bundle exec rspec spec/lib/generators/layout_generator_spec.rb      # one file
 bundle exec rspec spec/lib/generators/layout_generator_spec.rb:42   # one example
 bundle exec guard                                       # watch mode
+ruby script/app_test.rb                                 # generators in a real Rails app (RAILS_VERSION=7.1 for Sprockets)
 ```
 
 `.bundle/config` sets `BUNDLE_PATH: vendor/bundle` (it overrides a `BUNDLE_PATH` env var). Gems are stored per Ruby ABI, so if `bundle exec` can't find gems or reports missing extensions, run `bundle install` under the active Ruby.
 
 `Gemfile.lock` is gitignored, so dependency versions float between machines. The `Gemfile` pins `railties` and `actionpack` to the patched 8.1 line (`>= 8.1.4.1`) for development, unless `RAILS_VERSION` (e.g. `8.0`) selects another line. The gemspec range (`>= 7.1, < 9.0`) is what gem users get, and it does not exclude vulnerable Rails versions.
 
-CI (`.github/workflows/ci.yml`) runs the specs on Ruby 3.2–4.0 with Rails 8.1, and on Rails 8.0, 7.2 and 7.1. Keep that matrix in step with the gemspec range and the versions the README says are tested.
+CI (`.github/workflows/ci.yml`) runs the specs on Ruby 3.2–4.0 with Rails 8.1, and on Rails 8.0, 7.2 and 7.1. Its `app` job runs `script/app_test.rb` on Rails 8.1 and 7.1. Keep that matrix in step with the gemspec range and the versions the README says are tested.
 
 `rake` runs the specs. `rake build` builds the gem into `pkg/`, or use `gem build twitter-bootstrap-rails.gemspec`.
 
@@ -55,7 +56,7 @@ These two settings combine, and `install` and `layout` have to agree on them:
   - `importmap` vendors the stylesheet and copies `vendor/assets/javascripts/twitter/bootstrap/{bootstrap.esm.min.js,popper.esm.js}` into the app's `vendor/javascript/twitter/bootstrap/`, then pins them. `popper.esm.js` is Popper's official UMD build plus ES module exports, because Popper has no single-file ES module. Rebuild it the same way when bumping Popper. Don't execute downloaded code to find its exports: read them from the package's `dist/esm` source.
   - `nes` is HeroDevs Bootstrap NES 4.6 (`BOOTSTRAP_NES` in `version.rb`). It is paid and only on a private npm registry, so nothing is vendored: `bootstrap:nes` edits `package.json` and `.npmrc` (token from `${HERODEVS_NES_TOKEN}`, never a literal). In NES mode the doctor swaps the asset checks for `nes_package` / `nes_registry`, skips `legacy_markup` (Bootstrap 4 markup is correct there), and generators that include `Bootstrap5Markup` warn. Never print the `.npmrc` token value.
 - **Layouts on importmap apps:** whenever `config/importmap.rb` exists, the layout templates must emit `javascript_importmap_tags`, or regenerating a layout drops Turbo and Stimulus.
-- **Pipeline (`config.rb`):** detected at generate time from `defined?(::Propshaft)` / `defined?(::Sprockets)`. Under Sprockets, `install` adds `require` directives to the manifests. Propshaft has no directives, so `install` only copies the files and the `layout` template must link them by name (`stylesheet_arguments`, `javascript_arguments`).
+- **Pipeline (`config.rb`):** detected at generate time from `defined?(::Propshaft)` / `defined?(::Sprockets)`. Under Sprockets, `install` adds `require` directives to the manifests, except that on importmap apps it must not create `app/assets/javascripts/application.js`: Sprockets would serve it instead of `app/javascript/application.js`. There the layout links the bundle by name (`HostJavascript#link_bundle_by_name?`). Propshaft has no directives, so `install` only copies the files and the `layout` template must link them by name (`stylesheet_arguments`, `javascript_arguments`).
 
 ### Two kinds of template
 
@@ -103,6 +104,8 @@ Generator specs use `spec/support/generator_spec_helper.rb`:
 Generators must resolve host-app paths against `destination_root`, not the working directory (see `exists_in_app?` in `install_generator.rb`).
 
 Specs mock with rspec-mocks (`allow`, `expect(...).to receive`). `I18n.t` takes keyword arguments, so expectations on it need `with(name, **options)`.
+
+`script/app_test.rb` creates an app with `rails new`, runs the generators in every asset mode and template engine, and has `script/app_test/probe.rb` load the assets and submit the forms. Specs only check generated text, so add a check to the probe when a generator's output has to work in a browser or on the server.
 
 ## Packaging
 

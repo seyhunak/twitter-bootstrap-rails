@@ -38,6 +38,14 @@ RAILS_VERSION=7.2 bundle exec rspec
 
 CI runs Ruby 3.2–4.0 with Rails 8.1, and Rails 8.0, 7.2 and 7.1.
 
+CI also tests the generators in real Rails apps. If you change a generator or its
+templates, run that too (it takes about a minute once the gems are installed):
+
+```bash
+ruby script/app_test.rb                    # Rails 8.1, Propshaft
+RAILS_VERSION=7.1 ruby script/app_test.rb  # Sprockets
+```
+
 ## Making a change
 
 - **Add tests.** Generator specs use the helpers in
