@@ -5,6 +5,39 @@ Release notes for twitter-bootstrap-rails. For the terse per-change log, see
 
 ---
 
+## 5.6.2 — 18 December 2026
+
+**Bootstrap 5.3.9** · Tested on Rails 7.1 to 8.1 · **Rails >= 7.1** · Ruby >= 3.0
+
+This release fixes the `themed`, `install` and `partial` generators. Bootstrap stays at
+5.3.9.
+
+### Fixed
+
+- `rails g bootstrap:themed`:
+  - picks the form field from the column type. Every field was a text input, including
+    booleans, dates and text columns. Booleans use Bootstrap's `form-check` markup;
+  - writes Delete as a `button_to` with a Turbo confirmation. The old link needed
+    rails-ujs, so on Rails 7+ it opened the record instead of deleting it. Apps without
+    Turbo delete without asking;
+  - no longer raises on apps with simple_form (ERB and Slim) or repeats its error
+    messages (Haml);
+  - no longer marks every field required in Haml forms.
+- `rails g bootstrap:install static` replaces the mode an earlier `cdn`, `importmap` or
+  NES setup recorded, so `bootstrap:layout` follows it. `static` and `cdn` warn if the
+  importmap still pins Bootstrap, which would load its JavaScript twice.
+- `rails g bootstrap:partial` writes the navbar by default and rejects names it has no
+  template for. It always writes ERB, which Haml and Slim apps can render.
+
+### Upgrading
+
+Run `bundle update twitter-bootstrap-rails`. Views you already generated don't change.
+To get the fixes, re-run `rails g bootstrap:themed RESOURCE` and check the diff, because
+it replaces your edits. If `config/locales/en.bootstrap.yml` already exists, add
+`show: "Show"` under `helpers.links`.
+
+---
+
 ## 5.6.1 — 23 November 2026
 
 **Bootstrap 5.3.9** · Tested on Rails 8.1.4.1 · **Rails >= 7.1** · Ruby >= 3.0
