@@ -42,6 +42,7 @@ def write_gemfile
     gem "slim", ">= 5"
     gem "simple_form", require: false
     gem "twitter-bootstrap-rails", path: #{GEM_ROOT.inspect}
+    gem "bootstrap-upgrade", path: #{File.join(GEM_ROOT, 'bootstrap-upgrade').inspect}
   RUBY
 end
 

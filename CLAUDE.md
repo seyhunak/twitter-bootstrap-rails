@@ -18,13 +18,14 @@ bundle exec rspec spec/lib/generators/layout_generator_spec.rb      # one file
 bundle exec rspec spec/lib/generators/layout_generator_spec.rb:42   # one example
 bundle exec guard                                       # watch mode
 ruby script/app_test.rb                                 # generators in a real Rails app (RAILS_VERSION=7.1 for Sprockets)
+(cd bootstrap-upgrade && bundle install && bundle exec rspec)       # the bootstrap-upgrade gem, which has its own suite
 ```
 
 `.bundle/config` sets `BUNDLE_PATH: vendor/bundle` (it overrides a `BUNDLE_PATH` env var). Gems are stored per Ruby ABI, so if `bundle exec` can't find gems or reports missing extensions, run `bundle install` under the active Ruby.
 
 `Gemfile.lock` is gitignored, so dependency versions float between machines. The `Gemfile` pins `railties` and `actionpack` to the patched 8.1 line (`>= 8.1.4.1`) for development, unless `RAILS_VERSION` (e.g. `8.0`) selects another line. The gemspec range (`>= 7.1, < 9.0`) is what gem users get, and it does not exclude vulnerable Rails versions.
 
-CI (`.github/workflows/ci.yml`) runs the specs on Ruby 3.2–4.0 with Rails 8.1, and on Rails 8.0, 7.2 and 7.1. Its `app` job runs `script/app_test.rb` on Rails 8.1 and 7.1. Keep that matrix in step with the gemspec range and the versions the README says are tested.
+CI (`.github/workflows/ci.yml`) runs the specs on Ruby 3.2–4.0 with Rails 8.1, and on Rails 8.0, 7.2 and 7.1. Its `app` job runs `script/app_test.rb` on Rails 8.1 and 7.1, and its `upgrade` job tests and installs `bootstrap-upgrade` on Ruby 2.6–4.0. Keep that matrix in step with the gemspec range and the versions the README says are tested.
 
 `rake` runs the specs. `rake build` builds the gem into `pkg/`, or use `gem build twitter-bootstrap-rails.gemspec`.
 
@@ -76,11 +77,15 @@ These two settings combine, and `install` and `layout` have to agree on them:
 
 These commands read the same sources as the rest of the gem, so nothing is duplicated:
 
-- `LegacyMarkup` (`lib/twitter/bootstrap/rails/legacy_markup.rb`) holds the tables of old Bootstrap markup and the scanner. `legacy_markup_spec.rb` fails if any shipped template, view or helper contains an entry, so new markup has to be Bootstrap 5.
+- `LegacyMarkup` is an alias for `BootstrapUpgrade::To5` (`bootstrap-upgrade/lib/bootstrap_upgrade/to5.rb`), which holds the tables of old Bootstrap markup and the scanner. `legacy_markup_spec.rb` fails if any shipped template, view or helper contains an entry, so new markup has to be Bootstrap 5.
 - `Doctor` (`lib/twitter/bootstrap/rails/doctor.rb`) reads a host app's files and returns a report. `bootstrap:doctor` is a generator rather than a rake task because rake rejects flags like `--json`. It exits 1 on any `error` check, so reserve `error` for things that are certainly broken.
 - `bootstrap:agent` renders `agent/templates/guide.md.erb` from `Doctor#facts`, `SnippetCatalog` and `LegacyMarkup`. It must never prompt: an agent running it would hang. The guide lists old markup through the tables, not as literals, because the scan covers that template too.
 
-- `V6Migration` (`lib/twitter/bootstrap/rails/v6_migration.rb`) holds the Bootstrap 5 to 6 rename tables, mirroring the upstream `bootstrap-v5-v6-migration` skill. It reuses `LegacyMarkup.class_names` for tokenizing. Unlike `LegacyMarkup` it is not enforced on the gem's templates: the gem ships Bootstrap 5, so its own markup is meant to match. `bootstrap:doctor --v6` uses it, and its `v6_migration` check only ever warns.
+- `V6Migration` is an alias for `BootstrapUpgrade::To6` (`to6.rb` beside it), which holds the Bootstrap 5 to 6 rename tables, mirroring the upstream `bootstrap-v5-v6-migration` skill. It reuses `To5.class_names` for tokenizing. Unlike `LegacyMarkup` it is not enforced on the gem's templates: the gem ships Bootstrap 5, so its own markup is meant to match. `bootstrap:doctor --v6` uses it, and its `v6_migration` check only ever warns.
+
+### The bootstrap-upgrade gem
+
+`bootstrap-upgrade/` is a second gem with its own version, specs, changelog and `bootstrap-upgrade-v*` tags. `bootstrap-upgrade check` scans any project, so it must run on Ruby 2.6 with no runtime dependencies and no Rails. This gem depends on it, so publish it first when a release needs both. `Classifier` marks a finding `review` instead of `change` when it may be the project's own code. A new table entry that is an ordinary word also goes in `COMMON_WORDS`. The doctor uses only the tables, not the classifier.
 
 `--json` output must stay parseable on its own, so don't print anything else on that path.
 

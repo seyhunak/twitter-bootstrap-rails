@@ -2,6 +2,7 @@ source "https://rubygems.org"
 
 # Specify your gem's dependencies in twitter-bootstrap-rails.gemspec
 gemspec
+gem 'bootstrap-upgrade', :path => 'bootstrap-upgrade'
 
 # Develop and test against the patched Rails: 8.1.4.1 fixes 21 security issues.
 # Gemfile.lock is gitignored, so this is what keeps contributors on it.

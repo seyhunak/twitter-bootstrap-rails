@@ -37,6 +37,30 @@ jobs:
           bundler-cache: true
       - run: bundle exec rspec
 
+  # Old Rubies because apps still on Bootstrap 3 or 4 often run one.
+  upgrade:
+    name: bootstrap-upgrade / Ruby ${{ matrix.ruby }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ruby: ["2.6", "2.7", "3.4", "4.0"]
+    defaults:
+      run:
+        working-directory: bootstrap-upgrade
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+          bundler-cache: true
+          working-directory: bootstrap-upgrade
+      - run: bundle exec rspec
+      - run: gem build bootstrap-upgrade.gemspec
+      - run: gem install ./bootstrap-upgrade-*.gem
+      - run: bootstrap-upgrade --version
+        working-directory: ${{ runner.temp }}
+
   # Creates a Rails app, runs the generators and submits the forms they write.
   app:
     name: Real app / Rails ${{ matrix.rails }} (${{ matrix.pipeline }})

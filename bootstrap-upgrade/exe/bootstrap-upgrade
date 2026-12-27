@@ -1,0 +1,12 @@
+#!/usr/bin/env ruby
+require 'bootstrap_upgrade'
+
+begin
+  code = BootstrapUpgrade::CLI.new(:stdout => $stdout, :stderr => $stderr).run(ARGV)
+  $stdout.flush
+rescue Errno::EPIPE
+  # The reader, such as `head`, has seen enough. exit! doesn't flush what is left.
+  exit!(1)
+end
+
+exit code

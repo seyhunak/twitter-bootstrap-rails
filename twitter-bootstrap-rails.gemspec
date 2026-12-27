@@ -35,4 +35,6 @@ Gem::Specification.new do |s|
   # security fixes.
   s.add_dependency 'railties', '>= 7.1', '< 9.0'
   s.add_dependency 'actionpack', '>= 7.1', '< 9.0'
+  # The rename tables behind bootstrap:doctor and bootstrap:agent.
+  s.add_dependency 'bootstrap-upgrade', '~> 0.1'
 end

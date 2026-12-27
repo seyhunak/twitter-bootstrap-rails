@@ -250,6 +250,10 @@ In an existing app, `legacy_markup` works as a migration to-do list. Plain names
 If Bootstrap comes from `package.json` or your importmap, the doctor warns that it
 can't verify it rather than reporting an error.
 
+If an app is on a Rails version this gem doesn't support, or isn't a Rails app, use
+[bootstrap-upgrade](bootstrap-upgrade/README.md) instead. It's a separate gem in this repo
+that finds the same markup and needs only Ruby 2.6.
+
 ### Preparing for Bootstrap 6
 
 This gem ships Bootstrap 5.3.9. Bootstrap 6 is in alpha (`6.0.0-alpha.1` on npm),

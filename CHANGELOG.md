@@ -1,3 +1,12 @@
+## Unreleased
+
+### Added
+
+- `bootstrap-upgrade`, a separate gem in this repo that finds outdated Bootstrap markup in
+  any project. It needs only Ruby 2.6, so it works on apps too old for this gem. The rename
+  tables behind `bootstrap:doctor` and `bootstrap:agent` moved there, and this gem now
+  depends on it. Their output hasn't changed.
+
 ## 5.6.3
 
 ### Fixed
