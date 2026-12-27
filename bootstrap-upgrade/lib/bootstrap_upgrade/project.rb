@@ -22,8 +22,10 @@ module BootstrapUpgrade
     def initialize(path, to:, cwd: Dir.pwd)
       @path = path
       @to = to
-      @cwd = File.expand_path(cwd)
-      @full_path = File.expand_path(path, @cwd)
+      # Find tags the names it returns like the path it is given. In a C locale that
+      # would otherwise be US-ASCII, and JSON couldn't print them.
+      @cwd = utf8(File.expand_path(cwd))
+      @full_path = utf8(File.expand_path(utf8(path), @cwd))
     end
 
     # Relative to the path, or the path as given when it is a file.
@@ -53,6 +55,10 @@ module BootstrapUpgrade
     end
 
     private
+
+    def utf8(path)
+      path.dup.force_encoding("UTF-8")
+    end
 
     def file?
       File.file?(@full_path)

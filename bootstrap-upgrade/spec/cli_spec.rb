@@ -158,6 +158,16 @@ describe "bootstrap-upgrade" do
     expect([err, code]).to eq(["", 1])
   end
 
+  it "handles a project directory with a UTF-8 name in a C locale" do
+    write "projé/app/views/ü.html", %{<a class="btn-xs">}
+    write "projé/app/assets/é.css", ".label {}"
+    env = { "LC_ALL" => "C", "LANG" => "C" }
+
+    out, err, code = run_cli("check", "projé", "--json", :env => env)
+    expect(JSON.parse(out)["findings"].map { |f| f["file"] }).to eq(%w[app/views/ü.html])
+    expect([err, code]).to eq(["", 1])
+  end
+
   it "stops quietly when its output is closed early" do
     write "a.html", %{<a class="btn-xs">\n} * 5_000
     reader, writer = IO.pipe
