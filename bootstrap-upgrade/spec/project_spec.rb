@@ -22,7 +22,7 @@ describe BootstrapUpgrade::Project do
     end
 
     it "skips dependencies, build output and vendored Bootstrap" do
-      %w[.git node_modules vendor tmp log coverage dist build public/assets x/twitter/bootstrap].each { |d| write "#{d}/a.html" }
+      %w[.git node_modules bower_components vendor tmp log coverage dist build public/assets x/twitter/bootstrap].each { |d| write "#{d}/a.html" }
       write "site.min.js"
       write "boot.css", "@charset \"UTF-8\";/*!\n * Bootstrap  v5.3.9 (https://getbootstrap.com/)\n */"
       write "mine.css", "/* Overrides for Bootstrap v5 */"
@@ -41,6 +41,55 @@ describe BootstrapUpgrade::Project do
       write "app/helpers/admin/x.rb"
 
       expect(project("app/helpers/admin").files).to eq(%w[x.rb])
+    end
+
+    it "scans Ruby files wherever in the project it is run from" do
+      write "Gemfile"
+      write "app/helpers/admin/x.rb"
+      write "app/views/a.html"
+      helpers = File.join(root, "app/helpers")
+
+      expect(project(cwd: helpers).files).to eq(%w[admin/x.rb])
+      expect(project("admin", cwd: helpers).files).to eq(%w[x.rb])
+      expect(project("../helpers/admin", cwd: File.join(root, "app/views")).files).to eq(%w[x.rb])
+    end
+
+    it "scans a helpers directory with no project around it" do
+      write "helpers/x.rb"
+      write "elsewhere/a.html"
+
+      expect(project(File.join(root, "helpers"), cwd: File.join(root, "elsewhere")).files).to eq(%w[x.rb])
+      expect(project(cwd: File.join(root, "helpers")).files).to eq(%w[x.rb])
+    end
+
+    it "works without a home directory" do
+      write "a.html"
+      allow(Dir).to receive(:home).and_raise(ArgumentError, "couldn't find HOME environment")
+
+      expect(project.stylesheet_root).to eq(root)
+    end
+
+    it "scans a directory given through a symlink" do
+      write "site/a.html"
+      File.symlink(File.join(root, "site"), File.join(root, "link"))
+
+      expect(project("link").files).to eq(%w[a.html])
+    end
+
+    it "doesn't follow symlinks below the path" do
+      write "site/a.html"
+      File.symlink(root, File.join(root, "site/loop"))
+
+      expect(project("site").files).to eq(%w[a.html])
+    end
+
+    it "carries on past a directory the system won't let it list" do
+      write "a/a.html"
+      write "b/b.html"
+      allow(Dir).to receive(:children).and_call_original
+      allow(Dir).to receive(:children).with(File.join(root, "a"), any_args).and_raise(Errno::EPERM)
+
+      expect(project.files).to eq(%w[b/b.html])
     end
 
     it "always scans a file given by name" do
@@ -93,6 +142,35 @@ describe BootstrapUpgrade::Project do
         expect(outside.stylesheets).to eq(%w[app/assets/stylesheets/common.scss])
         expect(outside.stylesheet_root).to eq(root)
       end
+    end
+
+    %w[Gemfile package.json .git].each do |marker|
+      it "reads only the project's own when #{marker} marks its root" do
+        write "apps/web/#{marker}"
+        write "apps/web/css/web.css"
+        write "apps/web/views/a.html"
+
+        expect(project("apps/web/views").stylesheets).to eq(%w[css/web.css])
+        expect(project(cwd: File.join(root, "apps/web/views")).stylesheets).to eq(%w[css/web.css])
+      end
+    end
+
+    it "finds them when the project is below a directory it would skip" do
+      write "vendor/.worktrees/app/Gemfile"
+      write "vendor/.worktrees/app/app.css"
+
+      expect(project("vendor/.worktrees/app").stylesheets).to eq(%w[app.css])
+    end
+
+    it "doesn't take the home directory for a project" do
+      write "home/.git"
+      write "home/other/o.css"
+      write "home/site/s.css"
+      home, ENV["HOME"] = ENV["HOME"], File.join(root, "home")
+
+      expect(project(cwd: File.join(root, "home/site")).stylesheets).to eq(%w[s.css])
+    ensure
+      ENV["HOME"] = home
     end
 
     it "includes Less stylesheets" do

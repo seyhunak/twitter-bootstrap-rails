@@ -28,7 +28,8 @@ Don't add it to your `Gemfile`: it doesn't load your app or need its bundle. App
 
 ## Use
 
-Run it from the root of your project, so it can see your stylesheets:
+It finds your stylesheets from the nearest directory with a `Gemfile`, `package.json` or
+`.git`. If your project has none of those, run it from the project's root:
 
 ```bash
 bootstrap-upgrade check                 # Bootstrap 2, 3 and 4 code to change for Bootstrap 5
@@ -47,7 +48,7 @@ Bootstrap 5 names.
 
 It reads ERB, Haml, Slim and HTML files, and Ruby files under `views`, `helpers`,
 `components` or `inputs`. `--to=6` also reads JavaScript, TypeScript, CSS and Sass. It
-skips `vendor`, `node_modules`, build output, minified files and Bootstrap's own files.
+skips `vendor`, `node_modules`, `bower_components`, build output, minified files and Bootstrap's own files.
 
 ### Change or review
 
