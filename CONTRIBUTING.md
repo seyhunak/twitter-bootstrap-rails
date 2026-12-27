@@ -38,6 +38,13 @@ RAILS_VERSION=7.2 bundle exec rspec
 
 CI runs Ruby 3.2–4.0 with Rails 8.1, and Rails 8.0, 7.2 and 7.1.
 
+The rename tables behind the doctor live in a second gem, `bootstrap-upgrade/`, with its
+own specs. It has to work on Ruby 2.6, so avoid newer syntax and methods there:
+
+```bash
+cd bootstrap-upgrade && bundle install && bundle exec rspec
+```
+
 CI also tests the generators in real Rails apps. If you change a generator or its
 templates, run that too (it takes about a minute once the gems are installed):
 
