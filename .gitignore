@@ -18,3 +18,4 @@ vendor/bundle/
 telemetry-id
 osc/
 docs/superpowers/
+bootstrap-upgrade/pkg/

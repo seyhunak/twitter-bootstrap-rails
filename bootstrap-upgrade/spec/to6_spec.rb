@@ -1,7 +1,6 @@
 require 'spec_helper'
-require 'twitter/bootstrap/rails/v6_migration'
 
-describe Twitter::Bootstrap::Rails::V6Migration do
+describe BootstrapUpgrade::To6 do
   def scan(text, extension = ".erb")
     described_class.scan(text, extension)
   end
@@ -94,5 +93,11 @@ describe Twitter::Bootstrap::Rails::V6Migration do
 
   it "has an example for every pattern, for the agent guide" do
     expect(described_class::CLASS_PATTERNS.map(&:last)).to all(match(/ becomes? /))
+  end
+
+  it "marks only names that are in the tables as common words" do
+    expect(described_class::COMMON_WORDS)
+      .to match_array(%w[lead clearfix])
+    expect(described_class::COMMON_WORDS).to all(satisfy { |w| described_class.replacement_for(w) })
   end
 end
