@@ -5,6 +5,34 @@ Release notes for twitter-bootstrap-rails. For the terse per-change log, see
 
 ---
 
+## 5.6.3 — 27 December 2026
+
+**Bootstrap 5.3.9** · Tested on Rails 7.1 to 8.1 · **Rails >= 7.1** · Ruby >= 3.0
+
+This release fixes Turbo and Stimulus on Sprockets apps that use importmap, the Rails 7
+default. Bootstrap stays at 5.3.9.
+
+### Fixed
+
+- `rails g bootstrap:install static` turned off Turbo and Stimulus on those apps. It
+  created `app/assets/javascripts/application.js`, which Sprockets then served instead of
+  `app/javascript/application.js`. The Bootstrap bundle is now listed in
+  `app/assets/config/manifest.js`, and `bootstrap:layout` links it.
+
+### Upgrading
+
+Run `bundle update twitter-bootstrap-rails`. Propshaft apps and apps without importmap
+have nothing else to do.
+
+On a Sprockets app with `config/importmap.rb` where you ran `bootstrap:install static`:
+
+1. If `app/assets/javascripts/application.js` was created by the generator and has none
+   of your own code, delete it and `app/assets/javascripts/bootstrap.js`.
+2. Run `rails g bootstrap:install static`.
+3. Run `rails g bootstrap:layout`, and check the diff if you've edited your layout.
+
+---
+
 ## 5.6.2 — 18 December 2026
 
 **Bootstrap 5.3.9** · Tested on Rails 7.1 to 8.1 · **Rails >= 7.1** · Ruby >= 3.0
