@@ -24,7 +24,7 @@ gem install bootstrap-upgrade
 ```
 
 Don't add it to your `Gemfile`: it doesn't load your app or need its bundle. Apps with
-`twitter-bootstrap-rails` already have it, as `bundle exec bootstrap-upgrade`.
+`twitter-bootstrap-rails` 5.7.0 or later already have it, as `bundle exec bootstrap-upgrade`.
 
 ## Use
 
