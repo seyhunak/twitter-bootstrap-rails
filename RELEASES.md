@@ -5,7 +5,7 @@ Release notes for twitter-bootstrap-rails. For the terse per-change log, see
 
 ---
 
-## 5.7.0 — 27 December 2026
+## 5.7.0 — 1 January 2027
 
 **Bootstrap 5.3.9** · Tested on Rails 7.1 to 8.1 · **Rails >= 7.1** · Ruby >= 3.0
 
