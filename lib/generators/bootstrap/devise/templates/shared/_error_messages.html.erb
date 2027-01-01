@@ -1,0 +1,18 @@
+<%# Pass `fields`, the fields whose errors the page shows itself, to list only the others. %>
+<% errors = resource.errors.reject { |error| local_assigns.fetch(:fields, []).include?(error.attribute) } %>
+<% if errors.any? %>
+  <div id="error_explanation" class="alert alert-danger" data-turbo-temporary>
+    <p class="mb-1">
+      <%= t("errors.messages.not_saved",
+            count: errors.size,
+            resource: resource.class.model_name.human.downcase,
+            default: { one: "1 error prohibited this %{resource} from being saved:",
+                       other: "%{count} errors prohibited this %{resource} from being saved:" }) %>
+    </p>
+    <ul class="mb-0">
+      <% errors.each do |error| %>
+        <li><%= error.full_message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

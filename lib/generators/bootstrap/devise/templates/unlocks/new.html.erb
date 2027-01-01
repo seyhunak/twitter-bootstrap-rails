@@ -1,0 +1,24 @@
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+    <div class="card">
+      <div class="card-body p-4">
+        <h1 class="h3 mb-4"><%= t("devise.unlocks.new.resend_unlock_instructions", default: "Resend unlock instructions") %></h1>
+
+        <%= form_for(resource, as: resource_name, url: unlock_path(resource_name), html: { method: :post }) do |f| %>
+          <%= render "devise/shared/error_messages", resource: resource, fields: [:email] %>
+
+          <div class="mb-3">
+            <%= f.label :email, class: "form-label" %>
+            <%= f.email_field :email, autofocus: true, autocomplete: "email",
+                              class: class_names("form-control", "is-invalid": f.errors_on?(:email)) %>
+            <%= f.error_span(:email) %>
+          </div>
+
+          <%= f.submit t("devise.unlocks.new.resend_unlock_instructions", default: "Resend unlock instructions"), class: "btn btn-primary w-100" %>
+        <% end %>
+
+        <%= render "devise/shared/links" %>
+      </div>
+    </div>
+  </div>
+</div>

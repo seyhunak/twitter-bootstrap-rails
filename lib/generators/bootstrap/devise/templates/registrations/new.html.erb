@@ -1,0 +1,44 @@
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+    <div class="card">
+      <div class="card-body p-4">
+        <h1 class="h3 mb-4"><%= t("devise.registrations.new.sign_up", default: "Sign up") %></h1>
+
+        <%= form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
+          <%= render "devise/shared/error_messages", resource: resource, fields: [:email, :password, :password_confirmation] %>
+
+          <div class="mb-3">
+            <%= f.label :email, class: "form-label" %>
+            <%= f.email_field :email, autofocus: true, autocomplete: "email",
+                              class: class_names("form-control", "is-invalid": f.errors_on?(:email)) %>
+            <%= f.error_span(:email) %>
+          </div>
+
+          <div class="mb-3">
+            <%= f.label :password, class: "form-label" %>
+            <%= f.password_field :password, autocomplete: "new-password", aria: { describedby: ("password_hint" if @minimum_password_length) },
+                                 class: class_names("form-control", "is-invalid": f.errors_on?(:password)) %>
+            <%= f.error_span(:password) %>
+            <% if @minimum_password_length %>
+              <div id="password_hint" class="form-text">
+                <%= t("devise.shared.minimum_password_length", count: @minimum_password_length,
+                      default: { one: "(%{count} character minimum)", other: "(%{count} characters minimum)" }) %>
+              </div>
+            <% end %>
+          </div>
+
+          <div class="mb-3">
+            <%= f.label :password_confirmation, class: "form-label" %>
+            <%= f.password_field :password_confirmation, autocomplete: "new-password",
+                                 class: class_names("form-control", "is-invalid": f.errors_on?(:password_confirmation)) %>
+            <%= f.error_span(:password_confirmation) %>
+          </div>
+
+          <%= f.submit t("devise.registrations.new.sign_up", default: "Sign up"), class: "btn btn-primary w-100" %>
+        <% end %>
+
+        <%= render "devise/shared/links" %>
+      </div>
+    </div>
+  </div>
+</div>
