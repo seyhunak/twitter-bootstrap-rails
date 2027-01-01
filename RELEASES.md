@@ -5,6 +5,36 @@ Release notes for twitter-bootstrap-rails. For the terse per-change log, see
 
 ---
 
+## 5.7.0 — 1 January 2027
+
+**Bootstrap 5.3.9** · Tested on Rails 7.1 to 8.1 · **Rails >= 7.1** · Ruby >= 3.0
+
+This release adds [`bootstrap-upgrade`](https://rubygems.org/gems/bootstrap-upgrade), a
+separate gem that finds outdated Bootstrap markup in any project. Bootstrap stays at 5.3.9.
+
+### Added
+
+- `bootstrap-upgrade check` lists Bootstrap 2, 3 and 4 code to change for Bootstrap 5, with
+  the file, line and replacement. `--to=6` lists Bootstrap 5 code that changes in
+  Bootstrap 6. It never edits files.
+- It needs only Ruby 2.6, so it works on apps too old for this gem and on projects that
+  don't use Rails: `gem install bootstrap-upgrade`.
+- Names that may be your own, such as a `label` class your stylesheets define, are listed
+  for review instead of counted as changes.
+
+### Changed
+
+- This gem depends on `bootstrap-upgrade`, where the rename tables behind
+  `bootstrap:doctor` and `bootstrap:agent` now live. What those commands print hasn't
+  changed.
+
+### Upgrading
+
+Run `bundle update twitter-bootstrap-rails`. There is nothing else to do. You can then run
+`bundle exec bootstrap-upgrade check` in your app.
+
+---
+
 ## 5.6.3 — 27 December 2026
 
 **Bootstrap 5.3.9** · Tested on Rails 7.1 to 8.1 · **Rails >= 7.1** · Ruby >= 3.0

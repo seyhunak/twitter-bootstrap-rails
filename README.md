@@ -17,8 +17,8 @@ Apps still on Bootstrap 4 can use [HeroDevs Bootstrap NES 4.6](#bootstrap-nes-46
 > as possible. This gem requires Rails 7.1 or later but allows unpatched releases
 > within that range, so installing it won't upgrade Rails for you. Run
 > `bundle update rails` in your app.
-> Security support for Rails 8.0 ends on 7 November 2026, and older series are
-> already unsupported.
+> Security support for Rails 8.0 ended on 7 November 2026, and older series are
+> also unsupported.
 
 ## Install
 
