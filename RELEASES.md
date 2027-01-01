@@ -5,6 +5,37 @@ Release notes for twitter-bootstrap-rails. For the terse per-change log, see
 
 ---
 
+## 5.7.1 — 1 January 2027
+
+**Bootstrap 5.3.9** · Tested on Rails 7.1 to 8.1 · **Rails >= 7.1** · Ruby >= 3.0
+
+This release corrects the Bootstrap 6 migration checks and follows Bootstrap 6.0.0-alpha.2.
+The gem still ships Bootstrap 5.3.9, and the checks for Bootstrap 5 haven't changed.
+
+### Fixed
+
+`bootstrap:doctor --v6` and `bootstrap-upgrade check --to=6` were compared with alpha 2's
+stylesheet:
+
+- They report removed classes they missed, including link, text, background and table
+  colours (`link-primary`, `text-white`, `bg-light`, `table-success`), `dropup`,
+  `navbar-collapse` and `ratio`.
+- They no longer report `table-hover` and `icon-link-hover`, which Bootstrap 6 keeps.
+- They no longer suggest classes that don't exist. `dropdown-menu-end` becomes
+  `data-bs-placement="bottom-end"` on the toggle, and opacities use steps of 10.
+
+### Changed
+
+- `rails g bootstrap:cdn --bootstrap=6` prints the Bootstrap 6.0.0-alpha.2 tags.
+- This gem requires `bootstrap-upgrade` 0.1.1 or later.
+
+### Upgrading
+
+Run `bundle update twitter-bootstrap-rails`. If you run `--to=6` or `--v6` in CI, expect it
+to list more changes than before.
+
+---
+
 ## 5.7.0 — 1 January 2027
 
 **Bootstrap 5.3.9** · Tested on Rails 7.1 to 8.1 · **Rails >= 7.1** · Ruby >= 3.0

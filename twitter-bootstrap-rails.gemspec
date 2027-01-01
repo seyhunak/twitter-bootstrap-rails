@@ -36,5 +36,5 @@ Gem::Specification.new do |s|
   s.add_dependency 'railties', '>= 7.1', '< 9.0'
   s.add_dependency 'actionpack', '>= 7.1', '< 9.0'
   # The rename tables behind bootstrap:doctor and bootstrap:agent.
-  s.add_dependency 'bootstrap-upgrade', '~> 0.1'
+  s.add_dependency 'bootstrap-upgrade', '~> 0.1', '>= 0.1.1'
 end

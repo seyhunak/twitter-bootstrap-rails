@@ -1,8 +1,14 @@
-## Unreleased
+## 5.7.1
 
 ### Changed
 
 - `bootstrap:cdn --bootstrap=6` prints the Bootstrap 6.0.0-alpha.2 tags.
+
+### Fixed
+
+- `bootstrap:doctor --v6` reports removed classes it missed, such as `link-primary`,
+  `text-white` and `bg-light`, and no longer reports `table-hover`. The fixes are in
+  `bootstrap-upgrade` 0.1.1, which this gem now requires.
 
 ## 5.7.0
 

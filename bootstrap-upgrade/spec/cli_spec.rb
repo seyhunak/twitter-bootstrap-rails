@@ -48,7 +48,7 @@ describe "bootstrap-upgrade" do
 
     it "prints the documented JSON" do
       expect(json).to eq(
-        "schema" => 1, "version" => "0.1.0", "to" => 5,
+        "schema" => 1, "version" => BootstrapUpgrade::VERSION, "to" => 5,
         "summary" => { "files" => 1, "change" => 1, "review" => 1 },
         "findings" => [
           { "file" => "app/views/users/_form.html.haml", "line" => 1, "found" => "label", "replacement" => "badge",
@@ -127,7 +127,7 @@ describe "bootstrap-upgrade" do
   end
 
   it "prints its version" do
-    expect(run_cli("--version")).to eq(["0.1.0\n", "", 0])
+    expect(run_cli("--version")).to eq(["#{BootstrapUpgrade::VERSION}\n", "", 0])
   end
 
   it "prints help that covers every option" do
