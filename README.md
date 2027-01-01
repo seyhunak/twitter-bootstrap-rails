@@ -256,7 +256,7 @@ that finds the same markup and needs only Ruby 2.6.
 
 ### Preparing for Bootstrap 6
 
-This gem ships Bootstrap 5.3.9. Bootstrap 6 is in alpha (`6.0.0-alpha.1` on npm),
+This gem ships Bootstrap 5.3.9. Bootstrap 6 is in alpha (`6.0.0-alpha.2` on npm),
 and the Bootstrap team publishes an agent skill for the move from 5 to 6. Install it
 into your app alongside the gem's own guide:
 

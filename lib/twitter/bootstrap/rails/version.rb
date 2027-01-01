@@ -35,15 +35,15 @@ module Twitter
       # only for trying 6 out or migrating to it. Its bundle is an ES module and
       # includes Floating UI, so there is no separate Popper pair. The integrity
       # hashes are sha384 of the files jsDelivr serves for this version.
-      BOOTSTRAP_NEXT_VERSION = "6.0.0-alpha.1"
+      BOOTSTRAP_NEXT_VERSION = "6.0.0-alpha.2"
       BOOTSTRAP_NEXT_CDN = {
         :css => {
           :url => "https://cdn.jsdelivr.net/npm/bootstrap@#{BOOTSTRAP_NEXT_VERSION}/dist/css/bootstrap.min.css",
-          :integrity => "sha384-B/GM4XqrwHnWXNOWMbloTmrYXZg10cakYGmpfsR/bbzQ6JAJI4ihuyADKLnBgrCe"
+          :integrity => "sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ"
         },
         :bundle => {
           :url => "https://cdn.jsdelivr.net/npm/bootstrap@#{BOOTSTRAP_NEXT_VERSION}/dist/js/bootstrap.bundle.min.js",
-          :integrity => "sha384-1a/pXj49ZQ1aHEmrJ+gMw1otqoVsYwlEnlD8mIfY2TV03r20Y0CN7uqx1tQogjPL"
+          :integrity => "sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+"
         }
       }.freeze
 
