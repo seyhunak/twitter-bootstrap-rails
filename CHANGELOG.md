@@ -1,3 +1,10 @@
+## Unreleased
+
+### Added
+
+- `bootstrap:devise` writes Bootstrap 5 versions of Devise's pages, for every model or for
+  one (`bootstrap:devise users`), or only some of them (`--views=sessions passwords`).
+
 ## 5.7.1
 
 ### Changed

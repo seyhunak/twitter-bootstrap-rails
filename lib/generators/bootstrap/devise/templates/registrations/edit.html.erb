@@ -1,0 +1,72 @@
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+    <div class="card">
+      <div class="card-body p-4">
+        <h1 class="h3 mb-4"><%= t("devise.registrations.edit.title", resource: resource.class.model_name.human, default: "Edit %{resource}") %></h1>
+
+        <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put }) do |f| %>
+          <%= render "devise/shared/error_messages", resource: resource, fields: [:email, :password, :password_confirmation, :current_password] %>
+
+          <div class="mb-3">
+            <%= f.label :email, class: "form-label" %>
+            <%= f.email_field :email, autofocus: true, autocomplete: "email",
+                              class: class_names("form-control", "is-invalid": f.errors_on?(:email)) %>
+            <%= f.error_span(:email) %>
+            <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
+              <div class="form-text">
+                <%= t("devise.registrations.edit.currently_waiting_confirmation_for_email", email: resource.unconfirmed_email,
+                      default: "Currently waiting confirmation for: %{email}") %>
+              </div>
+            <% end %>
+          </div>
+
+          <div class="mb-3">
+            <%= f.label :password, class: "form-label" %>
+            <%= f.password_field :password, autocomplete: "new-password", aria: { describedby: "password_hint" },
+                                 class: class_names("form-control", "is-invalid": f.errors_on?(:password)) %>
+            <%= f.error_span(:password) %>
+            <div id="password_hint" class="form-text">
+              <%= t("devise.registrations.edit.leave_blank_if_you_don_t_want_to_change_it",
+                    default: "leave blank if you don't want to change it").upcase_first %>
+              <% if @minimum_password_length %>
+                <%= t("devise.shared.minimum_password_length", count: @minimum_password_length,
+                      default: { one: "(%{count} character minimum)", other: "(%{count} characters minimum)" }) %>
+              <% end %>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <%= f.label :password_confirmation, class: "form-label" %>
+            <%= f.password_field :password_confirmation, autocomplete: "new-password",
+                                 class: class_names("form-control", "is-invalid": f.errors_on?(:password_confirmation)) %>
+            <%= f.error_span(:password_confirmation) %>
+          </div>
+
+          <div class="mb-3">
+            <%= f.label :current_password, class: "form-label" %>
+            <%= f.password_field :current_password, autocomplete: "current-password", aria: { describedby: "current_password_hint" },
+                                 class: class_names("form-control", "is-invalid": f.errors_on?(:current_password)) %>
+            <%= f.error_span(:current_password) %>
+            <div id="current_password_hint" class="form-text">
+              <%= t("devise.registrations.edit.we_need_your_current_password_to_confirm_your_changes",
+                    default: "we need your current password to confirm your changes").upcase_first %>
+            </div>
+          </div>
+
+          <%= f.submit t("devise.registrations.edit.update", default: "Update"), class: "btn btn-primary w-100" %>
+        <% end %>
+
+        <hr class="my-4">
+
+        <h2 class="h5"><%= t("devise.registrations.edit.cancel_my_account", default: "Cancel my account") %></h2>
+        <p><%= t("devise.registrations.edit.unhappy", default: "Unhappy?") %></p>
+        <% are_you_sure = t("devise.registrations.edit.are_you_sure", default: "Are you sure?") %>
+        <%= button_to t("devise.registrations.edit.cancel_my_account", default: "Cancel my account"), registration_path(resource_name),
+                      method: :delete, class: "btn btn-outline-danger",
+                      data: { confirm: are_you_sure, turbo_confirm: are_you_sure } %>
+
+        <p class="mt-4 mb-0"><%= link_to t("devise.shared.links.back", default: "Back"), :back %></p>
+      </div>
+    </div>
+  </div>
+</div>

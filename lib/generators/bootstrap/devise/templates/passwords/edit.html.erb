@@ -1,0 +1,39 @@
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+    <div class="card">
+      <div class="card-body p-4">
+        <h1 class="h3 mb-4"><%= t("devise.passwords.edit.change_your_password", default: "Change your password") %></h1>
+
+        <%= form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :put }) do |f| %>
+          <%= render "devise/shared/error_messages", resource: resource, fields: [:password, :password_confirmation] %>
+
+          <%= f.hidden_field :reset_password_token %>
+
+          <div class="mb-3">
+            <%= f.label :password, t("devise.passwords.edit.new_password", default: "New password"), class: "form-label" %>
+            <%= f.password_field :password, autofocus: true, autocomplete: "new-password", aria: { describedby: ("password_hint" if @minimum_password_length) },
+                                 class: class_names("form-control", "is-invalid": f.errors_on?(:password)) %>
+            <%= f.error_span(:password) %>
+            <% if @minimum_password_length %>
+              <div id="password_hint" class="form-text">
+                <%= t("devise.shared.minimum_password_length", count: @minimum_password_length,
+                      default: { one: "(%{count} character minimum)", other: "(%{count} characters minimum)" }) %>
+              </div>
+            <% end %>
+          </div>
+
+          <div class="mb-3">
+            <%= f.label :password_confirmation, t("devise.passwords.edit.confirm_new_password", default: "Confirm new password"), class: "form-label" %>
+            <%= f.password_field :password_confirmation, autocomplete: "new-password",
+                                 class: class_names("form-control", "is-invalid": f.errors_on?(:password_confirmation)) %>
+            <%= f.error_span(:password_confirmation) %>
+          </div>
+
+          <%= f.submit t("devise.passwords.edit.change_my_password", default: "Change my password"), class: "btn btn-primary w-100" %>
+        <% end %>
+
+        <%= render "devise/shared/links" %>
+      </div>
+    </div>
+  </div>
+</div>

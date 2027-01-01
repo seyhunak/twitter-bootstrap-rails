@@ -102,6 +102,15 @@ describe Bootstrap::Generators::AgentGenerator do
       expect(skill).to include("data-toggle").and include("btn-default").and include("btn-secondary")
     end
 
+    it "offers the Devise views, except on a NES app" do
+      run_generator(described_class)
+      expect(read_destination("AGENTS.md")).to include("`bootstrap:devise")
+
+      write_destination("config/initializers/bootstrap.rb", "Twitter::Bootstrap::Rails.asset_mode = :nes\n")
+      run_generator(described_class, %w[--force])
+      expect(read_destination("AGENTS.md")).not_to include("bootstrap:devise")
+    end
+
     it "tells agents how to check their work" do
       run_generator(described_class)
 
