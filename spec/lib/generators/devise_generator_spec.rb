@@ -31,6 +31,13 @@ describe Bootstrap::Generators::DeviseGenerator do
     end
   end
 
+  it "treats an empty scope as no scope" do
+    output = run_generator(described_class, [""])
+
+    expect(written).to match_array(pages.map { |page| "devise/#{page}.html.erb" })
+    expect(output).not_to include("scoped_views")
+  end
+
   it "doesn't mention scoped views without a scope" do
     expect(run_generator(described_class)).not_to include("scoped_views")
   end
@@ -72,7 +79,8 @@ describe Bootstrap::Generators::DeviseGenerator do
       end
     end
 
-    ["<%= bootstrap_flash %>", "<% flash.each do |type, message| %>", %{<p class="alert"><%= alert %></p>}, "%p.alert= alert"].each do |code|
+    ["<%= bootstrap_flash %>", "<% flash.each do |type, message| %>", %{<p class="alert"><%= alert %></p>}, "%p.alert= alert",
+     "<%= tag.div(notice) %>", "= content_tag :p, alert", "<% [notice, alert].compact.each do |message| %>"].each do |code|
       it "doesn't appear when the layout has #{code}" do
         write_destination("app/views/layouts/application.html.erb", code)
 
@@ -80,10 +88,20 @@ describe Bootstrap::Generators::DeviseGenerator do
       end
     end
 
-    it "isn't fooled by an unrelated alert class" do
-      write_destination("app/views/layouts/application.html.erb", %{<div class="alert alert-info">Beta</div>})
+    [%{<div class="alert alert-info">Beta</div>}, "div class=alert Beta", ".alert.alert-info Beta"].each do |code|
+      it "isn't fooled by an unrelated alert class in #{code}" do
+        write_destination("app/views/layouts/application.html.erb", code)
 
-      expect(run_generator(described_class)).to include(note)
+        expect(run_generator(described_class)).to include(note)
+      end
+    end
+
+    it "doesn't claim more than it checked, or give ERB to a Haml app" do
+      write_destination("app/views/layouts/application.html.haml", "%body= yield")
+      output = run_generator(described_class)
+
+      expect(output).to include("Couldn't find flash messages in your application layout")
+      expect(output).not_to include("<%=")
     end
 
     it "doesn't appear without an application layout" do
