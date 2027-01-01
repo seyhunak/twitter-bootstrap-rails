@@ -5,6 +5,41 @@ Release notes for twitter-bootstrap-rails. For the terse per-change log, see
 
 ---
 
+## 5.8.0 — 1 January 2027
+
+**Bootstrap 5.3.9** · Tested on Rails 7.1 to 8.1 · **Rails >= 7.1** · Ruby >= 3.0
+
+This release adds Bootstrap views for [Devise](https://github.com/heartcombo/devise).
+Bootstrap stays at 5.3.9.
+
+### Added
+
+`rails g bootstrap:devise` copies Bootstrap versions of Devise's pages into your app: log in,
+sign up, edit account, and the password, confirmation and unlock pages.
+
+```bash
+rails g bootstrap:devise                            # app/views/devise
+rails g bootstrap:devise users                      # app/views/users, for scoped views
+rails g bootstrap:devise --views=sessions passwords # only these pages
+```
+
+- The pages behave like Devise's own, with "Sign in with..." buttons for OmniAuth providers.
+- Errors show under their field. Errors with no field, such as an invalid reset link, are
+  listed at the top.
+- The text uses [devise-i18n](https://github.com/tigrish/devise-i18n)'s keys, so apps with
+  that gem get their own language.
+
+Email templates aren't included, and the pages are ERB only. They also work in Haml and Slim
+apps. Tested with Devise 5.0.
+
+### Upgrading
+
+Run `bundle update twitter-bootstrap-rails`. Nothing changes in your app until you run the new
+command. If you already have Devise views, it asks before overwriting them, so commit them
+first.
+
+---
+
 ## 5.7.1 — 1 January 2027
 
 **Bootstrap 5.3.9** · Tested on Rails 7.1 to 8.1 · **Rails >= 7.1** · Ruby >= 3.0
