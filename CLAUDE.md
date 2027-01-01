@@ -59,10 +59,12 @@ These two settings combine, and `install` and `layout` have to agree on them:
 - **Layouts on importmap apps:** whenever `config/importmap.rb` exists, the layout templates must emit `javascript_importmap_tags`, or regenerating a layout drops Turbo and Stimulus.
 - **Pipeline (`config.rb`):** detected at generate time from `defined?(::Propshaft)` / `defined?(::Sprockets)`. Under Sprockets, `install` adds `require` directives to the manifests, except that on importmap apps it must not create `app/assets/javascripts/application.js`: Sprockets would serve it instead of `app/javascript/application.js`. There the layout links the bundle by name (`HostJavascript#link_bundle_by_name?`). Propshaft has no directives, so `install` only copies the files and the `layout` template must link them by name (`stylesheet_arguments`, `javascript_arguments`).
 
-### Two kinds of template
+### Kinds of template
 
 - **Snippet templates** (`snippets/templates/<category>/<variant>.html.erb`) are copied verbatim with `copy_file`, and their content comes from the Bootstrap docs.
 - **`layout` templates** go through `template`, so they are evaluated at generate time: `<%= %>` runs in the generator and `<%%= %>` is emitted into the host app. `layout` has ERB, Haml, and Slim versions, as do the `themed` templates, so a markup change usually applies to all three.
+
+- **`devise` templates** are runtime ERB copied by `bootstrap:devise`, where only the `devise/shared` path changes for a scope. They follow Devise's own views, so keep form URLs, hidden fields, module checks and autocomplete values the same as upstream. Text goes through `t` with devise-i18n's full key and Devise's English as the default. `script/app_test/devise_probe.rb` tests them in a real app.
 
 ### Snippet generators
 
@@ -110,7 +112,7 @@ Generators must resolve host-app paths against `destination_root`, not the worki
 
 Specs mock with rspec-mocks (`allow`, `expect(...).to receive`). `I18n.t` takes keyword arguments, so expectations on it need `with(name, **options)`.
 
-`script/app_test.rb` creates an app with `rails new`, runs the generators in every asset mode and template engine, and has `script/app_test/probe.rb` load the assets and submit the forms. Specs only check generated text, so add a check to the probe when a generator's output has to work in a browser or on the server.
+`script/app_test.rb` creates an app with `rails new`, runs the generators in every asset mode and template engine, and has `script/app_test/probe.rb` load the assets and submit the forms. `devise_probe.rb` then does the same for the Devise views. Specs only check generated text, so add a check to the probe when a generator's output has to work in a browser or on the server.
 
 ## Packaging
 

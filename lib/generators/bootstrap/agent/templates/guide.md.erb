@@ -54,6 +54,7 @@ Snippets are always written as ERB partials. They render from any template engin
 - `bootstrap:install static`, `bootstrap:install cdn` or `bootstrap:install importmap`: sets up Bootstrap's assets. `importmap` pins Bootstrap as an ES module, so `import { Tooltip } from "bootstrap"` works.
 - `bootstrap:layout [NAME]`: writes a layout that loads Bootstrap, and keeps `javascript_importmap_tags` on importmap apps. Don't overwrite an existing layout without checking its contents first.
 - `bootstrap:themed RESOURCE`: writes Bootstrap views for a scaffold.
+- `bootstrap:devise [SCOPE]`: writes Bootstrap versions of Devise's pages to `app/views/devise`, or to `app/views/SCOPE` for scoped views. Needs Devise. `--views=sessions passwords` writes only those pages.
 - `bootstrap:stimulus`: writes a Stimulus controller that sets up tooltips and popovers on each Turbo render and closes modals before Turbo caches a page. Attach it with `data-controller="bootstrap"` on `<body>`.
 - `bootstrap:cdn`: prints the CDN tags and writes nothing.
 

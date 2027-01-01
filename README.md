@@ -78,6 +78,11 @@ rails g scaffold Task title:string done:boolean
 rails db:migrate
 rails g bootstrap:themed Tasks
 
+# Generate Bootstrap views for Devise
+rails g bootstrap:devise                            # -> app/views/devise
+rails g bootstrap:devise users                      # -> app/views/users, for scoped views
+rails g bootstrap:devise --views=sessions passwords # only these pages
+
 # Keep tooltips, popovers and modals working with Turbo (needs Stimulus)
 rails g bootstrap:stimulus
 ```
@@ -120,6 +125,22 @@ open modal can be cached by Turbo and come back with its backdrop stuck. Run
 controller sets up tooltips and popovers on every render, disposes of them
 afterwards, and closes modals, offcanvases and dropdowns before Turbo caches a page.
 On importmap apps it imports Bootstrap, and elsewhere it uses the bundle's global.
+
+### Devise
+
+`rails g bootstrap:devise` copies Bootstrap versions of Devise's pages into your app:
+log in, sign up, edit account, and the password, confirmation and unlock pages. They
+behave like Devise's own, and they're yours to edit. Email templates aren't included.
+
+- **Flash messages:** Devise reports failed log-ins through the flash, so your layout has
+  to show it. Layouts from `bootstrap:layout` do, with `bootstrap_flash`.
+- **Scoped views:** `rails g bootstrap:devise users` writes to `app/views/users`. Set
+  `config.scoped_views = true` in `config/initializers/devise.rb` so Devise uses them.
+- **Translations:** the text uses [devise-i18n](https://github.com/tigrish/devise-i18n)'s
+  keys, so add that gem for other languages.
+- **Your own fields:** errors show under each field, and any others at the top of the form.
+  If you add a field with its own `f.error_span`, add its name to `fields:` in that page's
+  `render "devise/shared/error_messages"`, so its errors aren't shown twice.
 
 ### Bootstrap NES 4.6 (HeroDevs)
 
