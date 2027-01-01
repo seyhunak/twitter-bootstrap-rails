@@ -1,3 +1,9 @@
+## Unreleased
+
+### Changed
+
+- `bootstrap:cdn --bootstrap=6` prints the Bootstrap 6.0.0-alpha.2 tags.
+
 ## 5.7.0
 
 ### Added
