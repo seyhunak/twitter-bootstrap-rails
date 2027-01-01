@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.1
 
 `--to=6` now follows Bootstrap 6.0.0-alpha.2, and was checked against its stylesheet.
 
