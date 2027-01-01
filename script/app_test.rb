@@ -1,6 +1,8 @@
 # Tests the gem in a real Rails app: creates one with `rails new`, runs the
 # generators in every asset mode and template engine, then loads the pages and
-# submits the forms (app_test/probe.rb). The specs only check generated text.
+# submits the forms (app_test/probe.rb). Then it adds Devise and does the same
+# for the bootstrap:devise views (app_test/devise_probe.rb). The specs only check
+# generated text.
 #
 #   ruby script/app_test.rb                    # latest supported Rails
 #   RAILS_VERSION=7.1 ruby script/app_test.rb  # another line; 7.x apps use Sprockets
@@ -12,6 +14,7 @@ require 'tmpdir'
 
 GEM_ROOT = File.expand_path('..', __dir__)
 PROBE = File.join(__dir__, 'app_test', 'probe.rb')
+DEVISE_PROBE = File.join(__dir__, 'app_test', 'devise_probe.rb')
 RAILS_VERSION = ENV.fetch('RAILS_VERSION', '8.1')
 SPROCKETS = RAILS_VERSION.start_with?('7.')
 MODES = %w[static cdn importmap].freeze
@@ -41,6 +44,8 @@ def write_gemfile
     gem "haml", ">= 6"
     gem "slim", ">= 5"
     gem "simple_form", require: false
+    gem "devise"
+    gem "omniauth"
     gem "twitter-bootstrap-rails", path: #{GEM_ROOT.inspect}
     gem "bootstrap-upgrade", path: #{File.join(GEM_ROOT, 'bootstrap-upgrade').inspect}
   RUBY
@@ -89,6 +94,51 @@ def test(mode, engine, simple_form)
   system(env, 'bundle', 'exec', 'ruby', PROBE, mode)
 end
 
+def edit(path)
+  content = File.read(path)
+  changed = yield content
+  abort "FAILED: nothing to change in #{path}" if changed == content
+
+  File.write(path, changed)
+end
+
+# A User with every Devise module the views have something for.
+def add_devise
+  generate!('devise:install')
+  generate!('devise', 'User')
+  edit(Dir['db/migrate/*_devise_create_users.rb'].first) { |migration| migration.gsub(/# (t\.|add_index)/, '\1') }
+  File.write('app/models/user.rb', <<~RUBY)
+    class User < ApplicationRecord
+      devise :database_authenticatable, :registerable, :recoverable, :rememberable, :validatable,
+             :confirmable, :lockable, :omniauthable, omniauth_providers: [:developer]
+    end
+  RUBY
+  edit('config/initializers/devise.rb') { |config| config.sub(/^end\s*\z/, "  config.omniauth :developer\nend\n") }
+  edit('config/environments/development.rb') do |config|
+    config.sub(/^end\s*\z/, <<~RUBY)
+        config.action_mailer.delivery_method = :test
+        config.action_mailer.default_url_options = { host: "localhost" }
+      end
+    RUBY
+  end
+  run!('bin/rails', 'db:migrate')
+end
+
+# The pages don't depend on how Bootstrap is loaded, so this runs once, with the
+# last layout the modes above wrote.
+def test_devise
+  puts "\n== devise"
+  add_devise
+  generate!('bootstrap:devise')
+  return false unless system('bundle', 'exec', 'ruby', DEVISE_PROBE, 'devise')
+
+  puts "\n== devise, scoped views"
+  FileUtils.rm_rf('app/views/devise')
+  generate!('bootstrap:devise', 'users')
+  edit('config/initializers/devise.rb') { |config| config.sub(/^end\s*\z/, "  config.scoped_views = true\nend\n") }
+  system('bundle', 'exec', 'ruby', DEVISE_PROBE, 'users')
+end
+
 Bundler.with_unbundled_env do
   dir = Dir.mktmpdir('tbr-app-test')
   begin
@@ -101,9 +151,9 @@ Bundler.with_unbundled_env do
       ENGINES.product(MODES).each_with_index.reject do |(engine, mode), index|
         importmap_files.each { |file, content| File.write(file, content) }
         test(mode, engine, index.odd?)
-      end
+      end.map { |(engine, mode), _| "#{mode}/#{engine}" } + (test_devise ? [] : ['devise'])
     end
-    abort "\nFailed: #{failed.map { |(engine, mode), _| "#{mode}/#{engine}" }.join(', ')}" if failed.any?
+    abort "\nFailed: #{failed.join(', ')}" if failed.any?
     puts "\nAll passed."
   ensure
     ENV['KEEP'] ? puts("Kept #{dir}") : FileUtils.remove_entry(dir)
