@@ -111,6 +111,7 @@ def add_devise
     class User < ApplicationRecord
       devise :database_authenticatable, :registerable, :recoverable, :rememberable, :validatable,
              :confirmable, :lockable, :omniauthable, omniauth_providers: [:developer]
+      validate { errors.add(:base, "Sign-ups are closed") if email == "closed@example.com" }
     end
   RUBY
   edit('config/initializers/devise.rb') { |config| config.sub(/^end\s*\z/, "  config.omniauth :developer\nend\n") }
@@ -124,6 +125,21 @@ def add_devise
   run!('bin/rails', 'db:migrate')
 end
 
+# A second model, whose views Devise looks for in app/views/admin/users.
+def add_namespaced_user
+  FileUtils.mkdir_p('app/models/admin')
+  File.write('app/models/admin/user.rb', <<~RUBY)
+    class Admin::User < ApplicationRecord
+      self.table_name = "users"
+      devise :database_authenticatable, :registerable, :validatable
+    end
+  RUBY
+  edit('config/routes.rb') do |routes|
+    routes.sub(/draw do\n/, %(\\0  namespace(:admin) { devise_for :users, class_name: "Admin::User", module: :devise }\n))
+  end
+  generate!('bootstrap:devise', 'Admin::User')
+end
+
 # The pages don't depend on how Bootstrap is loaded, so this runs once, with the
 # last layout the modes above wrote.
 def test_devise
@@ -135,6 +151,7 @@ def test_devise
   puts "\n== devise, scoped views"
   FileUtils.rm_rf('app/views/devise')
   generate!('bootstrap:devise', 'users')
+  add_namespaced_user
   edit('config/initializers/devise.rb') { |config| config.sub(/^end\s*\z/, "  config.scoped_views = true\nend\n") }
   system('bundle', 'exec', 'ruby', DEVISE_PROBE, 'users')
 end

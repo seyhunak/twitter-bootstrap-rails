@@ -136,6 +136,8 @@ behave like Devise's own, and they're yours to edit. Email templates aren't incl
   to show it. Layouts from `bootstrap:layout` do, with `bootstrap_flash`.
 - **Scoped views:** `rails g bootstrap:devise users` writes to `app/views/users`. Set
   `config.scoped_views = true` in `config/initializers/devise.rb` so Devise uses them.
+  Use the name in your `devise_for` route: `rails g devise Admin::User` adds
+  `devise_for :users`, so its views go in `users`, not `admin/users`.
 - **Translations:** the text uses [devise-i18n](https://github.com/tigrish/devise-i18n)'s
   keys, so add that gem for other languages.
 - **Your own fields:** errors show under each field, and any others at the top of the form.

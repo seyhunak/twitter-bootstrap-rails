@@ -10,6 +10,10 @@ module Bootstrap
 
       VIEWS = %w[confirmations passwords registrations sessions unlocks].freeze
 
+      # Rails' `notice` and `alert` helpers show the flash too, as code but not
+      # as a CSS class: `= alert` and `[notice, alert]`, not `class="alert"`.
+      FLASH = /flash|(?:<%=|=\s|[(\[,])\s*(?:notice|alert)\b/.freeze
+
       source_root File.expand_path("../templates", __FILE__)
       desc "Writes Bootstrap 5 views for Devise"
 
@@ -45,25 +49,24 @@ module Bootstrap
       end
 
       def explain
-        if scope
+        if scope.present?
           say "Set `config.scoped_views = true` in config/initializers/devise.rb, or Devise won't use app/views/#{target}."
         end
         return unless layout_without_flash?
 
-        say "Your application layout doesn't show flash messages, so people won't see Devise's, " \
-            "such as \"Invalid email or password\". Add <%= bootstrap_flash %> to it."
+        say "Couldn't find flash messages in your application layout. Devise uses them for messages " \
+            "such as \"Invalid email or password\". If nothing else shows them, call bootstrap_flash there."
       end
 
       private
 
       def target
-        scope ? scope.underscore.pluralize : "devise"
+        scope.present? ? scope.underscore.pluralize : "devise"
       end
 
-      # Devise's README suggests `notice` and `alert`, so those count as well.
       def layout_without_flash?
         layouts = Dir.glob(File.join(destination_root, "app/views/layouts/application.html.*"))
-        layouts.any? && layouts.none? { |path| File.read(path, :encoding => "UTF-8").scrub.match?(/flash|=\s*(notice|alert)\b/) }
+        layouts.any? && layouts.none? { |path| File.read(path, :encoding => "UTF-8").scrub.match?(FLASH) }
       end
     end
   end

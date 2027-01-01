@@ -40,6 +40,10 @@ def check_sign_up
   check 'sign up marks the invalid fields', page.css('input.is-invalid').size == 3
   check "sign up doesn't repeat them at the top", page.at_css('.alert-danger').nil?
 
+  submit form('/users'), 'user[email]' => 'closed@example.com', 'user[password]' => PASSWORD, 'user[password_confirmation]' => PASSWORD
+  check 'an error with no field is listed once, at the top',
+        page.css('.alert-danger li').map { |node| node.text.strip } == ['Sign-ups are closed'] && page.at_css('.invalid-feedback').nil?
+
   submit form('/users'), 'user[email]' => 'ada@example.com', 'user[password]' => PASSWORD, 'user[password_confirmation]' => PASSWORD
   user = User.find_by(:email => 'ada@example.com')
   check 'sign up creates an account', user&.confirmed? == false
@@ -86,6 +90,13 @@ def check_omniauth
   check 'OmniAuth button is a Bootstrap button', button&.[]('class').to_s.include?('btn-outline-secondary')
 end
 
+def check_namespaced_model
+  check_page '/admin/users/sign_in'
+  check_page '/admin/users/sign_up'
+  submit form('/admin/users'), 'admin_user[email]' => 'nope'
+  check 'a namespaced model shows errors under its fields', page.css('.invalid-feedback').size == 2 && page.at_css('.alert-danger').nil?
+end
+
 User.delete_all
 check 'the views are the generated ones', Dir['app/views/{devise,users}'] == ["app/views/#{VIEWS}"]
 %w[/users/sign_in /users/sign_up /users/password/new /users/confirmation/new /users/unlock/new].each { |path| check_page path }
@@ -94,5 +105,6 @@ check_log_in
 check_account
 check_reset_password
 check_omniauth
+check_namespaced_model if VIEWS == 'users'
 
 exit 1 if $failures.positive?
